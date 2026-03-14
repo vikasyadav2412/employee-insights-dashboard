@@ -1,25 +1,48 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { RequireAuth } from './components/RequireAuth';
+import LoginPage from './pages/LoginPage';
+import ListPage from './pages/ListPage';
+import DetailsPage from './pages/DetailsPage';
+import AnalyticsPage from './pages/AnalyticsPage';
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="min-h-screen bg-slate-50 text-slate-900">
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route
+              path="/list"
+              element={
+                <RequireAuth>
+                  <ListPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/details/:id"
+              element={
+                <RequireAuth>
+                  <DetailsPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/analytics"
+              element={
+                <RequireAuth>
+                  <AnalyticsPage />
+                </RequireAuth>
+              }
+            />
+            <Route path="/" element={<Navigate to="/list" replace />} />
+            <Route path="*" element={<Navigate to="/list" replace />} />
+          </Routes>
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 
